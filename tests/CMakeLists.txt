@@ -6,6 +6,8 @@
 #   ./build/debug/umbra_tests "[scene]"       # only the tests tagged [scene]; -s shows passing checks too
 add_executable(umbra_tests
     scene_test.cpp
+    sphere_test.cpp
+    vector3_test.cpp
 )
 target_link_libraries(umbra_tests PRIVATE umbra_core Catch2::Catch2WithMain umbra_warnings)
 

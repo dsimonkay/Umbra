@@ -153,13 +153,14 @@ Steps:
    - [x] `Scene::Hit` (`tests/scene_test.cpp`): empty scene, miss, hit, and the nearer of two spheres in
      *both* list orders. With only one order the test passed against the bug of 2026-10-27; it was seen
      failing with the bug put back (devlog 2026-10-28).
-   - [ ] `Sphere::Hit`: hit, miss, tangent, ray starting inside, sphere behind the ray, a direction that is
-     not a unit vector. Compare floats with a tolerance (Catch2's `WithinAbs` / `WithinRel` / `WithinULP`
-     matchers). The tangent case needs a decision first: the normal comes out pointing inward (devlog
-     2026-10-28).
-   - [ ] `Vector3::Length()` and `UnitVector()` (no `static_assert`: they are not `constexpr`), and decide
-     whether `NearlyEqual` needs a relative tolerance (`SetFaceNormal`'s assert uses an absolute `1e-6` on
-     the squared length for now).
+   - [x] `Sphere::Hit` (`tests/sphere_test.cpp`): hit, miss, tangent, ray starting inside, sphere behind the
+     ray, a direction that is not a unit vector, a hit beyond the interval's `max`.
+     (Done 2026-12-22. Tangent decided: `SetFaceNormal` uses `<=`, so a tangent ray is a front-face hit; seen
+     failing with RTiOW's `<`. `tests/vector_matchers.h` has a `WithinAbs` for `Vector3` / `Point3`.)
+   - [x] `Vector3::Length()` and `UnitVector()` (`tests/vector3_test.cpp`; no `static_assert`: they are not
+     `constexpr`). (Done 2026-12-22.)
+   - [ ] Decide whether `NearlyEqual` needs a relative tolerance (`SetFaceNormal`'s assert uses an absolute
+     `1e-6` on the squared length for now).
 
 **A design choice to make (and write down in the devlog):** RTiOW uses `virtual` + `shared_ptr`.
 Alternatives:
