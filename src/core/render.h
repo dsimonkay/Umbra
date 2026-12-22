@@ -10,7 +10,7 @@ namespace umbra
 {
 
 /// @brief Shown in the GUI. Bump it when you finish a milestone (docs/ROADMAP.md).
-inline constexpr std::string_view kMilestone{"M1 - first light"};
+inline constexpr std::string_view kMilestone{"M2 - spheres"};
 
 /// @brief Compute the color of a single pixel. This is the heart of the renderer.
 ///

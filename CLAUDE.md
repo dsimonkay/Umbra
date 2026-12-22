@@ -112,7 +112,7 @@ If you are not sure which kind a task is, ask in one sentence.
 - Core value types (`Vector3`, `Point3`, `Ray`, `Color`, `Pixel`, `Interval`, `HitRecord`, `Sphere`) are
   plain aggregates: no constructors, members with `{}` initializers, pinned by
   `static_assert(std::is_aggregate_v<T>)`. `operator==` is exact (`= default`); a tolerance is an explicit
-  `NearlyEqual(...)` at the call site.
+  `NearlyEqual(a, b, epsilon)` at the call site. `epsilon` has no default: the caller picks one that fits the scale.
 - Colors are linear `float`s and not bounded to [0, 1]: lights and sums of samples exceed 1. `Color`
   arithmetic never clamps; only `ToPixel` does, once, at the very end.
 - `Point3` and `Vector3` are different types on purpose, with exactly three mixed operators (`P − P → V`,

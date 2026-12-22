@@ -15,6 +15,62 @@ Template:
 
 ---
 
+## 2026-12-22 — M2: `Sphere::Hit` and `Vector3` tests, tangent rays, `NearlyEqual` without a default
+
+- Back after eight weeks. In the book I was at the end of RTiOW 6: 6.6 (`shared_ptr`) skipped on purpose, 6.7
+  (constants) not needed yet, 6.8's `Interval` only as `min` / `max`. Next in the book: 7, the camera (M3).
+- Done:
+  - `tests/sphere_test.cpp` (`[sphere]`), seven sections: a hit from outside; a direction of length 2 (`t`
+    halves, the point stays); a miss; a hit beyond the interval's `max` (`Scene::Hit` relies on that); a sphere
+    behind the ray (no hit with `Interval{0.001f}`, `t = −1.5` with `Interval{}`); a ray from inside (the far
+    side, `front_face` false, the normal still against the ray); the tangent ray.
+  - `tests/vector3_test.cpp` (`[vector3]`): `Length()` and `UnitVector()`, the latter with `GENERATE` over
+    several vectors and scales, checked by the measure of `SetFaceNormal`'s assert.
+  - `tests/vector_matchers.h`: `test::WithinAbs` for `Vector3` / `Point3`, and an `operator<<`, so a failure
+    prints `(x, y, z)` instead of `{?}`.
+  - `SetFaceNormal` uses `<=` (see Decided). The render did not change: 0 of 518 400 pixels differ.
+  - Every new test was seen failing: six deliberate breaks in `sphere.cpp` / `vector3.h` (far root first, no
+    `max` check, tangent as a miss, flipped normal, `Length` without `sqrt`, wrong divisor in `UnitVector`),
+    each one caught.
+  - The release build warned about `epsilon` in `SetFaceNormal` (only the assert uses it): `[[maybe_unused]]`.
+  - M2 is finished: `kMilestone` is "M2 - spheres", `docs/gallery/m2-spheres.png` (RTiOW Image 5) is in the
+    README, ▶ moved to M3.
+- Decided:
+  - A tangent ray is a front-face hit: `direction · n <= 0`, not RTiOW's `< 0`. A tangent line lies outside the
+    sphere except for the one point it touches, so the ray comes from outside; with `<` the normal pointed
+    into the sphere. The test failed with `<` first: normal `(−1, −0, −0)`, `front_face` false. It matters in
+    M4, where glass picks its refraction ratio by `front_face`.
+  - `NearlyEqual` stays absolute ("within `epsilon` scene units"), but `epsilon` is required: no default, no
+    `kVector3Epsilon`, so every call site picks a tolerance that fits its scale. A relative tolerance does not
+    depend on scale, but nothing is relatively close to 0 (and normals are full of zero components), and
+    component by component it is wrong for vectors. The general answer is both,
+    `|a − b| ≤ max(abs, rel · max(|a|, |b|))` like Python's `math.isclose`. Nothing needs that yet.
+- Learned:
+  - Commas inside braces split macro arguments: `CHECK_THAT(Vector3{2.0f, 3.0f, 6.0f}.Length(), ...)` gives
+    "passed 4 arguments, but takes just 2". The preprocessor only respects parentheses; an extra pair fixes it.
+  - A template `WithinAbs(const T &, float)` would beat Catch2's `WithinAbs(double, double)` for
+    `WithinAbs(0.5, kEpsilon)` (an exact match beats float → double) and then fail to compile. Two plain
+    overloads live next to Catch2's.
+  - Some float results are exact: small integer squares add up exactly and IEEE 754 `sqrt` is correctly
+    rounded, so `Vector3{2, 3, 6}.Length()` is exactly 7, and `WithinULP(7.0f, 0)` says so.
+  - My `NearlyEqual` static_asserts had holes: with the y comparison deleted, none failed. And a dropped
+    `std::abs` is caught only by a reject case that overshoots upward (`lhs − rhs < 0`). Now every component
+    has its own reject case, and all three overshoot upward.
+  - `SetFaceNormal`'s `|n · n − 1| < 1e-6` assert holds today and fires in M5. Measured with the real
+    `Sphere::Hit` and random rays: worst 6.0e-7 for today's sphere, 3.0e-7 for the ground. For an r = 0.2
+    sphere at (−10, 0.2, −9), seen from (13, 2, 3): worst 7.3e-3, and 99.96 % of the hits would abort a debug
+    build. Not a question of absolute vs. relative (`|n|` is 1): `h²` and `a·c` are both about 4.6e5, where
+    floats are 0.03 apart, and their difference is at most 27, so the hit point lands up to ~7e-4 off the
+    surface. The fix, for later: Ray Tracing Gems, ch. 7, "Precision Improvements for Ray/Sphere Intersection".
+- Interview story: "How did you pick your float tolerances?" My unit-normal assert used `1e-6`, and it held
+  for every pixel of my scene. Before relying on it for a bigger scene I measured: for a small sphere 26 units
+  away the normal was off by up to 7e-3, so the assert would have fired on almost every hit. The error came
+  from cancellation in the discriminant, not from the comparison. A tolerance belongs to a computation, not
+  to a type.
+- Next tiny step: M3 step 1 on paper. Read RTiOW 7 and write down what its camera precomputes once
+  (`pixel00_loc`, `pixel_delta_u` / `pixel_delta_v`) and which of today's constants in `render.cpp` move into
+  it. Then sketch the signature that replaces `RenderPixel` (the roadmap suggests `camera.Sample(x, y, rng)`).
+
 ## 2026-10-28 — M2: Catch2, the first real test (`Scene::Hit`)
 
 - Done:

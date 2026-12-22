@@ -2,7 +2,7 @@
 
 A ray tracer with a GUI, written in C++23.
 
-![First light (M1)](docs/gallery/m1-first-light.png)
+![Spheres (M2)](docs/gallery/m2-spheres.png)
 
 - **Plan:** [docs/ROADMAP.md](docs/ROADMAP.md): milestones from "first ray" to a CUDA backend
 - **Diary:** [docs/DEVLOG.md](docs/DEVLOG.md)
@@ -113,9 +113,9 @@ the root `CMakeLists.txt` shows what links what.
 
 ## Gallery
 
-| M0 — skeleton | M1 — first light |
-|---|---|
-| ![M0](docs/gallery/m0-skeleton.png) | ![M1](docs/gallery/m1-first-light.png) |
+| M0 — skeleton | M1 — first light | M2 — spheres |
+|---|---|---|
+| ![M0](docs/gallery/m0-skeleton.png) | ![M1](docs/gallery/m1-first-light.png) | ![M2](docs/gallery/m2-spheres.png) |
 
 ## Credits
 

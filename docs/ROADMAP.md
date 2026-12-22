@@ -23,8 +23,8 @@ and **every step ends with something new on the screen** (or at least a passing 
 |---|---|---|---|
 | ✅ | [M0 Skeleton](#m0--skeleton) | done | the window, the panels, a checkerboard |
 | ✅ | [M1 First light](#m1--first-light-rtiow-24) | done | a sky gradient, computed from real rays |
-| ▶ | [M2 Spheres](#m2--spheres-rtiow-56) | 2–3 | a sphere, shaded by its surface normals |
-| | [M3 A clean image](#m3--a-clean-image-rtiow-78--progressive-rendering) | 2–3 | smooth edges; the image refines over time |
+| ✅ | [M2 Spheres](#m2--spheres-rtiow-56) | done | a sphere, shaded by its surface normals |
+| ▶ | [M3 A clean image](#m3--a-clean-image-rtiow-78--progressive-rendering) | 2–3 | smooth edges; the image refines over time |
 | | [M4 Materials](#m4--materials-rtiow-911) | 3–4 | matte, metal and glass spheres |
 | | [M5 The cover shot](#m5--the-cover-shot-rtiow-1214) | 2 | the book's cover image, rendered by you |
 | | [M6 Scene editor](#m6--scene-editor) | 3–4 | panels for objects, materials and the camera; click to select |
@@ -147,7 +147,7 @@ Steps:
    book's `world` / `hittable_list`. `Scene::Hit` returns the closest hit by shrinking the interval's `max`.
    No "hittable" base class: see the design choice below. The caller owns the scene and passes it to
    `RenderPixel` as a `const Scene &`. The small sphere on the ground sphere is RTiOW Image 5.)
-5. [ ] **First unit tests** with Catch2 v3, the framework you already know.
+5. [x] **First unit tests** with Catch2 v3, the framework you already know.
    (Scaffolding done 2026-10-28: `tests/` builds `umbra_tests`, one `<name>_test.cpp` per core file, and every
    `TEST_CASE` is its own ctest test. Run `ctest --preset debug`: release builds have no asserts.)
    - [x] `Scene::Hit` (`tests/scene_test.cpp`): empty scene, miss, hit, and the nearer of two spheres in
@@ -159,8 +159,10 @@ Steps:
      failing with RTiOW's `<`. `tests/vector_matchers.h` has a `WithinAbs` for `Vector3` / `Point3`.)
    - [x] `Vector3::Length()` and `UnitVector()` (`tests/vector3_test.cpp`; no `static_assert`: they are not
      `constexpr`). (Done 2026-12-22.)
-   - [ ] Decide whether `NearlyEqual` needs a relative tolerance (`SetFaceNormal`'s assert uses an absolute
-     `1e-6` on the squared length for now).
+   - [x] Decide whether `NearlyEqual` needs a relative tolerance.
+     (Decided 2026-12-22: absolute, "within `epsilon` scene units", but `epsilon` is required: no default, no
+     `kVector3Epsilon`, so every call site picks a tolerance that fits the scale. `SetFaceNormal`'s own `1e-6`
+     assert is safe today but fires in M5: see devlog 2026-12-22.)
 
 **A design choice to make (and write down in the devlog):** RTiOW uses `virtual` + `shared_ptr`.
 Alternatives:

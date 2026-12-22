@@ -6,7 +6,6 @@
 
 namespace umbra
 {
-constexpr float kVector3Epsilon = 1e-6f;
 
 /// @brief Represents a 3D vector with x, y, and z components.
 struct Vector3
@@ -58,12 +57,13 @@ struct Vector3
     float z{};
 };
 
-/// @brief Checks if two Vector3 instances are nearly equal within a given epsilon.
+/// @brief Checks if two Vector3 instances are nearly equal: within `epsilon` of each other, component by component.
 /// @param lhs The first Vector3 instance.
 /// @param rhs The second Vector3 instance.
-/// @param epsilon The tolerance for component-wise comparison. Defaults to kVector3Epsilon.
+/// @param epsilon The tolerance, in scene units. No default on purpose: floats are 1.2e-7 apart at 1 but 6.1e-5
+///                apart at 1000, so the caller picks a tolerance that fits the scale of the values.
 /// @return True if every component differs by less than `epsilon`.
-constexpr bool NearlyEqual(const Vector3 &lhs, const Vector3 &rhs, const float epsilon = kVector3Epsilon)
+constexpr bool NearlyEqual(const Vector3 &lhs, const Vector3 &rhs, const float epsilon)
 {
     return (std::abs(lhs.x - rhs.x) < epsilon) && (std::abs(lhs.y - rhs.y) < epsilon) &&
            (std::abs(lhs.z - rhs.z) < epsilon);
@@ -80,12 +80,17 @@ static_assert(Vector3{1.0f, 2.0f, 3.0f} + Vector3{4.0f, 5.0f, 6.0f} == Vector3{5
 static_assert(Vector3{4.0f, 5.0f, 6.0f} - Vector3{1.0f, 2.0f, 3.0f} == Vector3{3.0f, 3.0f, 3.0f},
               "Subtraction operator should work correctly.");
 
-static_assert(NearlyEqual(Vector3{1.0f, 2.0f, 3.0f}, Vector3{1.0f + (kVector3Epsilon / 2.0f), 2.0f, 3.0f}),
-              "NearlyEqual should accept a difference below epsilon.");
-static_assert(!NearlyEqual(Vector3{1.0f, 2.0f, 3.0f}, Vector3{1.0f, 2.0f, 3.0f + (2.0f * kVector3Epsilon)}),
-              "NearlyEqual should reject a difference above epsilon.");
-static_assert(NearlyEqual(Vector3{1.0f, 2.0f, 3.0f}, Vector3{1.0f, 2.0f, 3.1f}, 0.5f),
-              "NearlyEqual should honor a custom epsilon.");
+static_assert(NearlyEqual(Vector3{1.0f, 2.0f, 3.0f}, Vector3{1.25f, 1.75f, 3.25f}, 0.5f),
+              "NearlyEqual should accept differences below epsilon, in either direction.");
+static_assert(!NearlyEqual(Vector3{1.0f, 2.0f, 3.0f}, Vector3{1.75f, 2.0f, 3.0f}, 0.5f),
+              "NearlyEqual should reject a difference above epsilon in x.");
+static_assert(!NearlyEqual(Vector3{1.0f, 2.0f, 3.0f}, Vector3{1.0f, 2.75f, 3.0f}, 0.5f),
+              "NearlyEqual should reject a difference above epsilon in y.");
+static_assert(!NearlyEqual(Vector3{1.0f, 2.0f, 3.0f}, Vector3{1.0f, 2.0f, 3.75f}, 0.5f),
+              "NearlyEqual should reject a difference above epsilon in z.");
+static_assert(NearlyEqual(Vector3{1.0f, 2.0f, 3.0f}, Vector3{1.0625f, 2.0f, 3.0f}, 0.125f) &&
+                  !NearlyEqual(Vector3{1.0f, 2.0f, 3.0f}, Vector3{1.0625f, 2.0f, 3.0f}, 0.03125f),
+              "NearlyEqual should honor the epsilon it is given.");
 
 // Scalar multiplication and division tests.
 static_assert((2.0f * Vector3{1.0f, 2.0f, 3.0f}) == Vector3{2.0f, 4.0f, 6.0f},
